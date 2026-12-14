@@ -22,6 +22,7 @@ from app.database import DatabaseManager
 from app.models import ExtractionStatus, ScrapedPostRecord
 from app.services.excel_exporter import ExcelExporter
 from app.services.job_manager import JobManager
+from ui_theme import apply_theme
 
 # Inisialisasi singletons
 db_manager = DatabaseManager()
@@ -33,31 +34,6 @@ st.set_page_config(
     page_title="Facebook Scraper",
     page_icon="📘",
     layout="centered",
-)
-
-# Custom Styling (Aksen Biru Facebook & Typography Bersih)
-st.markdown(
-    """
-    <style>
-    .main-title {
-        font-size: 2.2rem;
-        font-weight: 800;
-        color: #1877F2;
-        margin-bottom: 0.1rem;
-    }
-    .sub-title {
-        font-size: 0.95rem;
-        color: #64748B;
-        margin-bottom: 1.5rem;
-    }
-    div[data-testid="stTextInput"] > label,
-    div[data-testid="stTextArea"] > label {
-        font-weight: 600 !important;
-        font-size: 0.95rem !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
 )
 
 # Inisialisasi Session State
@@ -100,6 +76,14 @@ with st.sidebar:
                 """
             )
 
+        st.caption("Di server: jalankan `login_facebook.py` di laptop, lalu upload file `facebook_state.json` di sini.")
+        uploaded_state = st.file_uploader("Upload facebook_state.json", type=["json"], key="fb_state_uploader")
+        if uploaded_state is not None:
+            settings.auth_state_path.parent.mkdir(parents=True, exist_ok=True)
+            settings.auth_state_path.write_bytes(uploaded_state.read())
+            st.toast("Sesi login tersimpan.", icon="✅")
+            st.rerun()
+
     st.divider()
 
     # Daftar File Output Sebelumnya
@@ -121,8 +105,11 @@ with st.sidebar:
 
 
 # --- HEADER UTAMA ---
-st.markdown('<div class="main-title">📘 Facebook Scraper</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-title">Ekstraksi data postingan Facebook, Reel, Video, Foto, dan Grup ke file Excel.</div>', unsafe_allow_html=True)
+apply_theme(
+    "facebook",
+    "Facebook Scraper",
+    "Postingan, Reel, Video, Foto, dan Grup Facebook beserta komentarnya, langsung jadi Excel NMI.",
+)
 
 # --- FORM INPUT ---
 urls_raw = st.text_area(
